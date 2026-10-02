@@ -1952,7 +1952,7 @@ class Minimizer:
             else:
                 grid_points = [par.ravel() for par in ret[2]]
 
-            grid_result = np.array([res for res in zip(zip(*grid_points), grid_score)],
+            grid_result = np.array([*zip(zip(*grid_points), grid_score)],
                                    dtype=[('par', 'O'), ('score', 'float')])
             grid_result_sorted = grid_result[grid_result.argsort(order='score')]
 
