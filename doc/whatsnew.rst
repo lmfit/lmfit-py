@@ -31,6 +31,8 @@ Fixes:
 - allow one-character model prefixes when evaluating model and component
   uncertainty bands (PR #1068)
 
+- fix ``guess_from_peak2d`` raising ``KeyError`` on ``pandas.Series`` inputs
+  with a non-default index, mirroring the 1D ``guess_from_peak`` fix
 - prevent log-normal evaluations from modifying input arrays and allow read-only
   coordinate arrays
 - avoid overflowing gamma factors in ``pearson7``, ``students_t``, and

@@ -24,6 +24,34 @@ def test_pandas_guess_from_peak():
     assert guess_pd == guess
 
 
+def test_pandas_guess_from_peak2d_nondefault_index():
+    """guess_from_peak2d must work on pandas.Series with a non-default index."""
+    npts = 25
+    xg = np.linspace(0, 10, npts)
+    yg = np.linspace(0, 10, npts)
+    xgrid, ygrid = np.meshgrid(xg, yg)
+    xdat = xgrid.ravel()
+    ydat = ygrid.ravel()
+    zdat = lmfit.lineshapes.gaussian2d(xdat, ydat, amplitude=30.0,
+                                       centerx=6.0, centery=4.0,
+                                       sigmax=1.0, sigmay=2.0)
+
+    # a non-default (non-zero-based) index, as produced e.g. by filtering a
+    # DataFrame; positional argmax/argmin must not be used as a label here.
+    index = np.arange(1000, 1000 + xdat.size)
+    x_pd = pandas.Series(xdat, index=index)
+    y_pd = pandas.Series(ydat, index=index)
+    z_pd = pandas.Series(zdat, index=index)
+
+    model = lmfit.models.Gaussian2dModel()
+    for negative in (False, True):
+        z = -zdat if negative else zdat
+        z_series = -z_pd if negative else z_pd
+        guess_pd = model.guess(z_series, x=x_pd, y=y_pd, negative=negative)
+        guess = model.guess(z, x=xdat, y=ydat, negative=negative)
+        assert guess_pd == guess
+
+
 def test_pandas_Voigt_model():
     """Regression test for Series.real reported in GH Issues 727."""
     data = pandas.read_csv(os.path.join(os.path.dirname(__file__), '..',
