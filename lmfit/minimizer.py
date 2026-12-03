@@ -905,6 +905,9 @@ class Minimizer:
         if method == 'L-BFGS-B':
             fmin_kws['options']['maxfun'] = 2*self.max_nfev
 
+        elif isinstance(method, str) and method.lower() == 'tnc':
+            fmin_kws['options']['maxfun'] = fmin_kws['options'].pop('maxiter')
+
         elif method == 'COBYLA':
             # for this method, we explicitly let the solver reach
             # the users max_nfev, and do not abort in _residual
