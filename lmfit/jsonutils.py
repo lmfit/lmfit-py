@@ -125,7 +125,7 @@ def decode4js(obj):
             out = np.array(val, dtype=obj['__dtype__'])
         else:
             out = np.fromiter(obj['value'], dtype=obj['__dtype__'])
-        out.shape = obj['__shape__']
+        out = np.reshape(out, obj['__shape__'])
     elif classname == 'PDataFrame' and read_json is not None:
         out = read_json(StringIO(obj['value']))
     elif classname == 'PSeries' and read_json is not None:
