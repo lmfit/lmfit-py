@@ -376,6 +376,15 @@ def test_parameters_pretty_print(parameters, capsys):
     assert captured_split[2] == 'b  2.00e+01 -2.50e+02 2.50e+02'
 
 
+def test_parameters_pretty_print_empty(capsys):
+    """Test that pretty_print works without any Parameter."""
+    lmfit.Parameters().pretty_print()
+    captured = capsys.readouterr()
+    header = ('Name     Value      Min      Max   Stderr     Vary     '
+              'Expr Brute_Step')
+    assert captured.out == header + '\n'
+
+
 def test_parameters__repr_html_(parameters):
     """Test _repr_html method to generate HTML table for Parameters class."""
     pars, _, _ = parameters

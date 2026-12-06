@@ -338,7 +338,7 @@ class Parameters(dict):
             print(self.pretty_repr(oneline=oneline))
             return
 
-        name_len = max(len(s) for s in self)
+        name_len = max((len(s) for s in self), default=0)
         allcols = ['name'] + columns
         title = '{:{name_len}} ' + len(columns) * ' {:>{n}}'
         print(title.format(*allcols, name_len=name_len, n=colwidth).title())
