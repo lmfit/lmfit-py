@@ -124,6 +124,7 @@ def test_save_load_model():
     clear_savefile(SAVE_MODEL)
 
 
+@pytest.mark.filterwarnings('error:Setting the shape on a NumPy array:DeprecationWarning')
 def test_save_load_modelresult():
     """Save/load ModelResult now always asserting that dill is available."""
     # create model, perform fit, save ModelResult and perform some tests
@@ -142,6 +143,7 @@ def test_save_load_modelresult():
     # load the saved ModelResult from file and compare results
     result_saved = load_modelresult(SAVE_MODELRESULT)
     assert result_saved.residual is not None
+    assert_array_equal(result_saved.covar, result.covar)
     check_fit_results(result_saved)
 
     clear_savefile(SAVE_MODEL)
