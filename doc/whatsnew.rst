@@ -26,8 +26,6 @@ Version 1.4.0 Release Notes (unreleased)
 
 Fixes:
 
-- restore fit-result arrays without the NumPy 2.5 shape-assignment deprecation
-  warning (Issue #1083)
 - preserve directories when loading a saved model or fit result from a
   ``pathlib.Path``, including paths longer than 255 characters (PR #1070)
 - allow one-character model prefixes when evaluating model and component
