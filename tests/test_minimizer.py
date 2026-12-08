@@ -25,6 +25,23 @@ def test_scalar_minimize_neg_value():
     assert abs(result.fun - fmin) < ftol
 
 
+@pytest.mark.filterwarnings('error::scipy.optimize.OptimizeWarning')
+@pytest.mark.parametrize('method', ('TNC', 'tnc'))
+def test_scalar_minimize_tnc_evaluation_budget(method):
+    """Pass the evaluation budget as the TNC solver's maxfun option."""
+    def objective(pars):
+        return (pars['x'].value - 2)**2
+
+    params = Parameters()
+    params.add('x', value=0)
+    minimizer = Minimizer(objective, params)
+    result = minimizer.scalar_minimize(method=method, max_nfev=25)
+
+    assert result.success
+    assert result.params['x'].value == pytest.approx(2)
+    assert result.call_kws['options'] == {'maxfun': 50}
+
+
 @pytest.mark.parametrize('method', ('leastsq', 'least_squares', 'nelder',
                                     'lbfgsb', 'powell', 'cg', 'bfgs', 'brute',
                                     'dual_annealing', 'differential_evolution',
