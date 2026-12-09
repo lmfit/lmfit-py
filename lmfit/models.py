@@ -74,6 +74,13 @@ def guess_from_peak(model, y, x, negative, ampscale=1.0, sigscale=1.0):
 
 def guess_from_peak2d(model, z, x, y, negative):
     """Estimate starting values from 2D peak data and create Parameters."""
+    # Convert array-like inputs (e.g., pandas.Series, lists) upfront so that
+    # positional indexing with argmax/argmin works uniformly, independent of
+    # any pandas index labels.
+    x = np.asarray(x)
+    y = np.asarray(y)
+    z = np.asarray(z)
+
     maxx, minx = max(x), min(x)
     maxy, miny = max(y), min(y)
     maxz, minz = max(z), min(z)
