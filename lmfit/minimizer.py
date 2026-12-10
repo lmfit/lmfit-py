@@ -579,10 +579,12 @@ class Minimizer:
         jac = self.jacfcn(pars, *self.userargs, **self.userkws)
         jac = coerce_float64(jac, nan_policy=self.nan_policy, ravel=False)
 
+        # do not modify the array returned by ``jacfcn`` in place: it may be
+        # read-only, and the user may reuse it for every evaluation
         if self.col_deriv:
             jac = (jac.transpose()*grad_scale).transpose()
         else:
-            jac *= grad_scale
+            jac = jac * grad_scale
         return jac
 
     def penalty(self, fvars):

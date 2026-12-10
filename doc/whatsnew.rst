@@ -65,6 +65,10 @@ Fixes:
   solver option to the ``scipy.optimize.minimize`` methods that support it
   (SciPy >= 1.16) instead of raising a ``TypeError``, and it is no longer
   dropped for ``differential_evolution`` with SciPy < 1.16
+- do not modify the array returned by a user-supplied ``Dfun`` in
+  ``Minimizer._jacobian``: a read-only Jacobian array raised ``ValueError``, and
+  an array reused between evaluations gave a wrong fit for bounded parameters
+  (Issue #1079)
 
 .. _whatsnew_134_label:
 
