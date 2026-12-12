@@ -103,3 +103,18 @@ def test_rectangle():
     assert out.params['sigma1'].value < 5.0
     assert out.params['sigma2'].value > 0.3
     assert out.params['sigma2'].value < 2.5
+
+
+def test_rectangle_guess_away_from_zero():
+    x = np.linspace(100, 110, 201)
+    mod = RectangleModel()
+    y = mod.eval(x=x, amplitude=3, center1=102, sigma1=0.3, center2=107,
+                 sigma2=0.3)
+    pars = mod.guess(y, x=x)
+    assert pars['center1'].value == 102.5
+    assert pars['center2'].value == 107.5
+
+    out = mod.fit(y, pars, x=x)
+    assert abs(out.params['center1'].value - 102) < 1e-3
+    assert abs(out.params['center2'].value - 107) < 1e-3
+    assert abs(out.params['amplitude'].value - 3) < 1e-3
