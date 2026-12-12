@@ -353,6 +353,8 @@ class Model:
              state is a dict with a 'version' keyword and all other
              values from the original state in key/value pairs.
              The initial value for 'version' is '2'.
+             For an ExpressionModel, 'funcdef' is the expression and
+             'init_script' holds its initial script.
         """
         funcdef = self.func
         if self.func.__name__ == '_eval':
@@ -367,6 +369,8 @@ class Model:
                      param_hints=self.param_hints,
                      nan_policy=self.nan_policy,
                      opts=self.opts)
+        if self.func.__name__ == '_eval':
+            state['init_script'] = self.init_script
         return (state, None, None)
 
     def _set_state(self, state, funcdefs=None):
@@ -1407,6 +1411,7 @@ def _buildmodel(state, funcdefs=None):
 
     left, right, op = state
     if op is None and right is None:
+        init_script = None
         if isinstance(left, tuple) and len(left) == 9:
             (fname, func, name, prefix, ivars, pnames,
              phints, nan_policy, opts) = left
@@ -1422,6 +1427,7 @@ def _buildmodel(state, funcdefs=None):
             phints = left.get('param_hints', None)
             nan_policy = left.get('nan_policy', None)
             opts = left.get('opts', None)
+            init_script = left.get('init_script', None)
         else:
             raise ValueError("Cannot restore Model: unrecognized state data")
 
@@ -1438,6 +1444,7 @@ def _buildmodel(state, funcdefs=None):
         if fname == '_eval' and isinstance(func, str):
             from .models import ExpressionModel
             model = ExpressionModel(func, name=name,
+                                    init_script=init_script,
                                     independent_vars=ivars,
                                     param_names=pnames,
                                     nan_policy=nan_policy, **opts)

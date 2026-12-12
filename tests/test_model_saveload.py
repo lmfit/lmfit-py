@@ -330,6 +330,31 @@ def test_saveload_modelresult_expression_model():
     os.unlink(savefile)
 
 
+def test_saveload_expression_model_init_script(tmp_path):
+    """Test save/load of an ExpressionModel that uses its init_script."""
+    script = """
+def mycurve(x, amp, cen, sig):
+    return amp * exp(-(x-cen)**2 / (2*sig**2))
+"""
+    x = np.linspace(-10, 10, 201)
+    y = 3.4 * np.exp(-(x-1.8)**2 / (2*0.5**2))
+
+    mod = ExpressionModel('mycurve(x, height, mid, wid)', init_script=script)
+    result = mod.fit(y, x=x, height=5, mid=1, wid=1)
+
+    model_file = tmp_path / 'expr_model.sav'
+    save_model(mod, model_file)
+    mod2 = load_model(model_file)
+    assert_allclose(mod2.eval(result.params, x=x), result.best_fit)
+    assert mod2.init_script == script
+
+    result_file = tmp_path / 'expr_modres.sav'
+    save_modelresult(result, result_file)
+    result2 = load_modelresult(result_file)
+    assert_allclose(result2.best_fit, result.best_fit)
+    assert_allclose(result2.init_fit, result.init_fit)
+
+
 def test_saveload_modelresult_spline_model():
     """Test for ModelResult.loads()/dumps() for Spline Model.
 

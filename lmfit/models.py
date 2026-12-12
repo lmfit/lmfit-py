@@ -1747,6 +1747,7 @@ class ExpressionModel(Model):
         self.asteval = Interpreter()
         for name in lineshapes.functions:
             self.asteval.symtable[name] = getattr(lineshapes, name, None)
+        self.init_script = init_script
         if init_script is not None:
             self.asteval.eval(init_script)
 

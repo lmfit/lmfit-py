@@ -65,6 +65,8 @@ Fixes:
   solver option to the ``scipy.optimize.minimize`` methods that support it
   (SciPy >= 1.16) instead of raising a ``TypeError``, and it is no longer
   dropped for ``differential_evolution`` with SciPy < 1.16
+- save the ``init_script`` of an ``ExpressionModel`` with the model, so that
+  a saved model or fit result using functions defined in it can be loaded
 
 .. _whatsnew_134_label:
 
