@@ -1,4 +1,5 @@
 import numpy as np
+from numpy.testing import assert_allclose
 
 from lmfit.models import ConstantModel, RectangleModel, StepModel
 
@@ -76,6 +77,22 @@ def test_stepmodel_stepdown():
     assert out.params['amplitude'].value > 0.5
     assert out.params['sigma'].value < -2.0
     assert out.params['sigma'].value > -8.0
+
+
+def test_rectangle_guess_with_offset_x():
+    """RectangleModel.guess should place both centers inside the x range."""
+    x = np.linspace(100, 110, 201)
+    mod = RectangleModel(form='linear')
+    y = mod.eval(x=x, amplitude=3, center1=102, sigma1=0.3,
+                 center2=107, sigma2=0.3)
+
+    pars = mod.guess(y, x=x)
+    assert_allclose(pars['center1'].value, 102.5)
+    assert_allclose(pars['center2'].value, 107.5)
+
+    out = mod.fit(y, pars, x=x)
+    assert_allclose(out.params['center1'].value, 102.0, atol=0.05)
+    assert_allclose(out.params['center2'].value, 107.0, atol=0.05)
 
 
 def test_rectangle():

@@ -23,6 +23,7 @@ Version 1.4.0 Release Notes (unreleased)
 - update functions arguments to optimizers to support newer SciPy versions
 - remove deprecated ``_nan_policy`` and ``prob_function`` argument in ``conf_interval2d``
 - add support for COBYQA algorithm, available since SciPy v1.14.0
+- fix ``RectangleModel.guess`` to place both centers inside the ``x`` range when ``x`` does not start at 0
 
 Fixes:
 
