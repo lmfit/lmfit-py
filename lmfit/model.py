@@ -954,7 +954,7 @@ class Model:
                         out[name] = params[fullname].value
 
         # 3. kwargs might directly update function arguments
-        validnames = [ivar for ivar in self.independent_vars]
+        validnames = [*self.independent_vars]
         validnames.extend(self._func_allargs)
         for name, val in kwargs.items():
             if strip:
@@ -1266,7 +1266,7 @@ class CompositeModel(Model):
         # the unique ``independent_vars`` of the left and right model are
         # combined to ``independent_vars`` of the ``CompositeModel``
         if 'independent_vars' not in kws:
-            ivars = [n for n in self.left.independent_vars]
+            ivars = [*self.left.independent_vars]
             for r_ivar in self.right.independent_vars:
                 if r_ivar not in ivars:
                     ivars.append(r_ivar)
