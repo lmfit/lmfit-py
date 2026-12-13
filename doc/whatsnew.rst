@@ -26,6 +26,9 @@ Version 1.4.0 Release Notes (unreleased)
 
 Fixes:
 
+- fix the initial direction guessed by ``StepModel`` for descending coordinates
+  or fewer than five samples
+
 - preserve directories when loading a saved model or fit result from a
   ``pathlib.Path``, including paths longer than 255 characters (PR #1070)
 - allow one-character model prefixes when evaluating model and component

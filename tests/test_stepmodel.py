@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from lmfit.models import ConstantModel, RectangleModel, StepModel
 
@@ -76,6 +77,22 @@ def test_stepmodel_stepdown():
     assert out.params['amplitude'].value > 0.5
     assert out.params['sigma'].value < -2.0
     assert out.params['sigma'].value > -8.0
+
+
+@pytest.mark.filterwarnings('error::RuntimeWarning')
+@pytest.mark.parametrize('num_points', [4, 20])
+@pytest.mark.parametrize('reverse', [False, True])
+@pytest.mark.parametrize('sigma', [-1., 1.])
+def test_stepmodel_guess_direction(num_points, reverse, sigma):
+    model = StepModel()
+    x = np.linspace(-4, 4, num_points)
+    if reverse:
+        x = x[::-1]
+    data = model.eval(x=x, amplitude=2, center=0, sigma=sigma)
+
+    guess = model.guess(data, x)
+
+    assert np.sign(guess['sigma'].value) == np.sign(sigma)
 
 
 def test_rectangle():

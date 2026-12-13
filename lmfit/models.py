@@ -1616,9 +1616,14 @@ class StepModel(Model):
         xmin, xmax = min(x), max(x)
         pars = self.make_params(amplitude=(ymax-ymin),
                                 center=(xmax+xmin)/2.0)
-        n = len(data)
+        x = np.asarray(x)
+        data = np.asarray(data)
+        # Compare the two ends in x order, even for descending samples.
+        if np.any(x[1:] < x[:-1]):
+            data = data[np.argsort(x, kind='stable')]
+        edge_count = max(1, len(data)//5)
         sigma = 0.1*(xmax - xmin)
-        if data[:n//5].mean() > data[-n//5:].mean():
+        if data[:edge_count].mean() > data[-edge_count:].mean():
             sigma = -sigma
         pars[f'{self.prefix}sigma'].set(value=sigma)
         return update_param_vals(pars, self.prefix, **kwargs)
