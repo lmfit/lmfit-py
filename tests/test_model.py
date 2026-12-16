@@ -138,6 +138,7 @@ def test_initialize_Model_class_param_names():
 
     assert model._param_root_names == ['amplitude']
     assert model.param_names == ['amplitude']
+    assert model.def_vals == {'amplitude': 1.0}
 
 
 @pytest.mark.parametrize("policy", ['raise', 'omit', 'propagate'])
@@ -248,7 +249,9 @@ def test_Model_dumps_loads(gmodel):
 
     """
     model_json = gmodel.dumps()
-    _ = gmodel.loads(model_json)
+    new_model = gmodel.loads(model_json)
+    assert new_model.def_vals == gmodel.def_vals
+    assert new_model.make_params().valuesdict() == gmodel.make_params().valuesdict()
 
 
 def test_Model_getter_setter_name(gmodel):

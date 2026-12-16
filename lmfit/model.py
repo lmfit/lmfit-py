@@ -601,6 +601,12 @@ class Model:
             for p in self.independent_vars:
                 if p in self._param_root_names:
                     self._param_root_names.remove(p)
+        else:
+            for key, val in kw_args.items():
+                if (key in self._param_root_names and
+                        not isinstance(val, bool) and
+                        isinstance(val, (float, int))):
+                    self.def_vals[key] = val
 
         new_opts = {}
         for opt, val in self.opts.items():

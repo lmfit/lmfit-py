@@ -30,6 +30,8 @@ Fixes:
   ``pathlib.Path``, including paths longer than 255 characters (PR #1070)
 - allow one-character model prefixes when evaluating model and component
   uncertainty bands (PR #1068)
+- keep default parameter values from the model function when a Model is
+  created with ``param_names`` or loaded from a saved Model (Issue #1097)
 
 - fix ``guess_from_peak2d`` raising ``KeyError`` on ``pandas.Series`` inputs
   with a non-default index, mirroring the 1D ``guess_from_peak`` fix
