@@ -1,6 +1,6 @@
 """Basic model lineshapes and distribution functions."""
 
-from numpy import (arctan, copysign, cos, exp, isclose, isnan, log, log1p,
+from numpy import (arctan, copysign, cos, exp, expm1, isclose, isnan, log, log1p,
                    maximum, minimum, ones, pi, polyval, real, shape, sign, sin,
                    sqrt, where)
 from scipy.special import beta as betafcn
@@ -441,7 +441,7 @@ def bose(x, amplitude=1.0, center=0.0, kt=1.0):
     --------
     thermal_distribution, fermi
     """
-    denom = exp((x - center)/not_zero(kt)) - 1.0
+    denom = expm1((x - center)/not_zero(kt))
     if isinstance(x, (int, float)):
         denom = not_zero(denom)
     else:
