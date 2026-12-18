@@ -29,6 +29,15 @@ Fixes:
 - apply ``nan_policy='omit'`` to list and tuple data, independent
   variables, and weights without requiring NumPy indexing (PR #1069)
 
+- preserve directories when loading a saved model or fit result from a
+  ``pathlib.Path``, including paths longer than 255 characters (PR #1070)
+- allow one-character model prefixes when evaluating model and component
+  uncertainty bands (PR #1068)
+- fix ``RectangleModel.guess`` placing ``center1`` and ``center2`` outside the
+  data when ``x`` does not start at 0 (Issue #1091)
+
+- fix ``guess_from_peak2d`` raising ``KeyError`` on ``pandas.Series`` inputs
+  with a non-default index, mirroring the 1D ``guess_from_peak`` fix
 - prevent log-normal evaluations from modifying input arrays and allow read-only
   coordinate arrays
 - avoid overflowing gamma factors in ``pearson7``, ``students_t``, and
@@ -57,6 +66,14 @@ Fixes:
   of complex models, in ``ModelResult.eval_uncertainty``
 - avoid a ``len`` error when calculating fit statistics for a scalar array
   model output
+- fix the ``workers`` keyword for the scalar minimizers: it is now passed as a
+  solver option to the ``scipy.optimize.minimize`` methods that support it
+  (SciPy >= 1.16) instead of raising a ``TypeError``, and it is no longer
+  dropped for ``differential_evolution`` with SciPy < 1.16
+- do not modify the array returned by a user-supplied ``Dfun`` in
+  ``Minimizer._jacobian``: a read-only Jacobian array raised ``ValueError``, and
+  an array reused between evaluations gave a wrong fit for bounded parameters
+  (Issue #1079)
 
 .. _whatsnew_134_label:
 

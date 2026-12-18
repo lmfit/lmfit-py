@@ -956,7 +956,7 @@ class Model:
                         out[name] = params[fullname].value
 
         # 3. kwargs might directly update function arguments
-        validnames = [ivar for ivar in self.independent_vars]
+        validnames = [*self.independent_vars]
         validnames.extend(self._func_allargs)
         for name, val in kwargs.items():
             if strip:
@@ -1270,7 +1270,7 @@ class CompositeModel(Model):
         # the unique ``independent_vars`` of the left and right model are
         # combined to ``independent_vars`` of the ``CompositeModel``
         if 'independent_vars' not in kws:
-            ivars = [n for n in self.left.independent_vars]
+            ivars = [*self.left.independent_vars]
             for r_ivar in self.right.independent_vars:
                 if r_ivar not in ivars:
                     ivars.append(r_ivar)
@@ -1381,7 +1381,7 @@ def load_model(fname, funcdefs=None):
     """
     mod = Model(lambda x: x)
     if isinstance(fname, Path):
-        fname = fname.name
+        return mod.loads(fname.read_text(), funcdefs=funcdefs)
 
     if len(fname) < MAXFILENAME_LENGTH and Path(fname).exists():
         with open(fname) as fh:
@@ -1494,7 +1494,7 @@ def load_modelresult(fname, funcdefs=None):
     params = Parameters()
     modres = ModelResult(Model(lambda x: x, None), params)
     if isinstance(fname, Path):
-        fname = fname.name
+        return modres.loads(fname.read_text(), funcdefs=funcdefs)
 
     if len(fname) < MAXFILENAME_LENGTH and Path(fname).exists():
         with open(fname) as fh:
@@ -1744,7 +1744,7 @@ class ModelResult(Minimizer):
         df2 = {'0': np.zeros(ndata, dtype='float64')}
 
         for comp in self.model.components:
-            label = comp.prefix if len(comp.prefix) > 1 else comp._name
+            label = comp.prefix if (len(comp.prefix) > 0) else comp._name
             fjac[label] = np.zeros((nvarys, ndata), dtype='float64')
             df2[label] = np.zeros(ndata, dtype='float64')
 

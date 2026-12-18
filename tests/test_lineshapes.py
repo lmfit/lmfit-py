@@ -216,6 +216,13 @@ def test_form_argument_thermal_distribution(form):
         assert len(fnc_output) == len(xvals)
 
 
+def test_bose_near_center():
+    """bose() must not lose precision for x close to center."""
+    for dx in (1e-8, 1e-12, 1e-15):
+        val = lmfit.lineshapes.bose(dx, amplitude=1.0, center=0.0, kt=1.0)
+        assert val == pytest.approx(1.0/dx - 0.5, rel=1e-12)
+
+
 def test_bose_model():
     """Test 'bose' Model """
     xdat = np.linspace(0, 300, 100)
