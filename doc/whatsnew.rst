@@ -26,6 +26,9 @@ Version 1.4.0 Release Notes (unreleased)
 
 Fixes:
 
+- apply ``nan_policy='omit'`` to list and tuple data, independent
+  variables, and weights without requiring NumPy indexing (PR #1069)
+
 - preserve directories when loading a saved model or fit result from a
   ``pathlib.Path``, including paths longer than 255 characters (PR #1070)
 - allow one-character model prefixes when evaluating model and component
