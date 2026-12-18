@@ -1,8 +1,8 @@
 """Basic model lineshapes and distribution functions."""
 
-from numpy import (arctan, copysign, cos, exp, expm1, isclose, isnan, log, log1p,
-                   maximum, minimum, ones, pi, polyval, real, shape, sign, sin,
-                   sqrt, where)
+from numpy import (arctan, copysign, cos, exp, expm1, isclose, isnan, log,
+                   log1p, maximum, minimum, ones, pi, polyval, real, shape,
+                   sign, sin, sqrt, where)
 from scipy.special import beta as betafcn
 from scipy.special import betaln as betalnfcn
 from scipy.special import erf, erfc, erfcx
