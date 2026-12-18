@@ -14,10 +14,23 @@ Please read [this](https://github.com/lmfit/lmfit-py/blob/master/.github/CONTRIB
 Unless you are a core developer, your Pull Request must refer to an
 existing Discussion or Issue, and preferrably be invited.  Unsolicited
 Pull Request that do not have a related Discussion or Issue are
-proposing change to the code for a perceived problem.  The core
-developers and maintainers may not agree with the characterization of
-the issue. Even if we do agree tha there is a problem, we may not
-agree on the solution you propose.
+proposing changes to the code for a perceived problem, not an
+established problem.  The core developers and maintainers may not
+agree with the characterization of the issue. Even if we do agree tha
+there is a problem, we may not agree on the solution you propose.
+
+This also applies to the case of submitting an Issue and also
+submitting a Pull Request either at the same time or before hearing a
+response from a core developer.  Do not do this.  We have seen that
+this almost always corresponds to odd non-real-world problems found
+with AI assistance, typically by people submitting their first PR to
+this project but also making PRs to multiple different projects.  We
+want contributions from real people who care about this project and
+other real people who use this code. We will not participate in some
+game of getting PRs merged in multiple projects. In fact, now that you
+have read these clear instructions, and you do it anyway, we may
+report abuse.  We have done this before, and you have been warned.
+
 
 If your Issue or Discussion does not provice a a minimal and complete
 example (https://stackoverflow.com/help/mcve), it is probably not

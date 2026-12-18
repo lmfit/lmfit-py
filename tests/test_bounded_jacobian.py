@@ -68,3 +68,44 @@ def test_bounded_jacobian_CG():
     assert_allclose(out1.params['x0'], 1.2243, rtol=1.0e-4)
     assert_allclose(out1.params['x1'], 1.5000, rtol=1.0e-4)
     assert jac_count > 5
+
+
+def test_jacobian_does_not_modify_the_input_array():
+    # a user-supplied Jacobian array may be reused for every evaluation, so
+    # the gradient scaling must not be applied to it in place
+    def resid(params):
+        return params['mean'].value - np.array([3.0, 4.0, 5.0])
+
+    def new_params():
+        pars = Parameters()
+        pars.add('mean', value=2.0, min=0.0, max=10.0)
+        return pars
+
+    shared = np.ones((3, 1))
+    out = minimize(resid, new_params(), Dfun=lambda params: shared)
+    assert_allclose(out.params['mean'].value, 4.0, rtol=1.0e-6)
+    assert_allclose(shared, np.ones((3, 1)))
+
+    out = minimize(resid, new_params(), Dfun=lambda params: np.ones((3, 1)))
+    assert_allclose(out.params['mean'].value, 4.0, rtol=1.0e-6)
+
+
+def test_jacobian_read_only_array():
+    # a read-only Jacobian array (e.g. from np.broadcast_to) must be accepted
+    def resid(params):
+        return params['mean'].value - np.array([3.0, 4.0, 5.0])
+
+    def new_params():
+        pars = Parameters()
+        pars.add('mean', value=2.0, min=0.0, max=10.0)
+        return pars
+
+    jac = np.broadcast_to(1.0, (3, 1))
+    assert not jac.flags.writeable
+
+    out = minimize(resid, new_params(), Dfun=lambda params: jac)
+    assert_allclose(out.params['mean'].value, 4.0, rtol=1.0e-6)
+
+    out = minimize(resid, new_params(), method='least_squares',
+                   Dfun=lambda params: jac)
+    assert_allclose(out.params['mean'].value, 4.0, rtol=1.0e-4)
