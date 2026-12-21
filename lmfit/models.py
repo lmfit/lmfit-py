@@ -59,7 +59,7 @@ def guess_from_peak(model, y, x, negative, ampscale=1.0, sigscale=1.0):
 
     x_halfmax = x[y > (maxy+miny)/2.0]
     if negative:
-        height = -(maxy - miny)*3.0
+        height = -height
         x_halfmax = x[y < (maxy+miny)/2.0]
     if len(x_halfmax) > 2:
         sig = (x_halfmax[-1] - x_halfmax[0])/2.0
