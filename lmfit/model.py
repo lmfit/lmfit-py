@@ -170,6 +170,7 @@ def propagate_err(z, dz, option):
 
             # Don't spit out warnings for divide by zero. Will fix these later.
             with np.errstate(divide='ignore', invalid='ignore'):
+                zero_mask = np.abs(z) == 0
 
                 if option == 'abs':
                     # Standard error propagation for abs = sqrt(re**2 + im**2)
@@ -177,7 +178,7 @@ def propagate_err(z, dz, option):
                                          np.abs(z))
 
                     # For abs = 0, error is +/- abs(rdz + j idz)
-                    err[err == np.inf] = np.abs(dz)[err == np.inf]
+                    err[zero_mask] = np.abs(dz)[zero_mask]
 
                 if option == 'angle':
                     # Standard error propagation for angle = arctan(im/re)
@@ -185,7 +186,7 @@ def propagate_err(z, dz, option):
                                          np.abs(z)**2)
 
                     # For abs = 0, error is +/- pi (i.e. the whole circle)
-                    err[err == np.inf] = np.pi
+                    err[zero_mask] = np.pi
     else:
         err = dz
 

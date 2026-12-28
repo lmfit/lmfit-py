@@ -112,6 +112,15 @@ def test_propagate_err(option):
                         rtol=1.0e-5)
 
 
+def test_propagate_err_at_zero():
+    """Verify propagate_err handles z == 0 for abs and angle options."""
+    z = np.array([0 + 0j, 1 + 1j])
+    dz = np.array([0.1 + 0.1j, 0.1 + 0.1j])
+
+    assert_allclose(propagate_err(z, dz, 'abs'), [np.abs(dz[0]), 0.1])
+    assert_allclose(propagate_err(z, dz, 'angle'), [np.pi, 0.1 / np.sqrt(2)])
+
+
 def test_initialize_Model_class_default_arguments(gmodel):
     """Test for Model class initialized with default arguments."""
     assert gmodel.prefix == ''
