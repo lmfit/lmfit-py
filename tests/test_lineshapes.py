@@ -294,3 +294,35 @@ def test_expgaussian_far_from_center(center, sigma, gamma):
     expected = 2.0 * exponnorm.pdf(xvals, 1.0/(gamma*sigma), center, sigma)
     assert np.all(np.isfinite(yvals))
     np.testing.assert_allclose(yvals, expected, rtol=1e-10, atol=1e-300)
+
+
+def test_dho_numerical_stability():
+    """dho() must avoid cancellation near x=0, at large |x|, and for small |x/gamma|."""
+    # Exact small-|x/gamma| limit: (amplitude*sigma/pi) * 4*gamma*center/(center**2+sigma**2)**2
+    # with relative correction O(x/gamma, x**2).
+    for x, gamma in ((1e-6, 1e6), (1e-6, 1e9), (-1e-6, 1e9), (-1e-6, 1e10)):
+        expected = (1.0 / np.pi) * 4.0 * gamma / 4.0
+        val_scalar = lmfit.lineshapes.dho(x, amplitude=1.0, center=1.0, sigma=1.0, gamma=gamma)
+        val_array = lmfit.lineshapes.dho(np.array([x]), amplitude=1.0, center=1.0, sigma=1.0, gamma=gamma)
+        assert isinstance(val_scalar, float)
+        assert val_scalar == pytest.approx(expected, rel=1e-10)
+        assert_allclose(val_array, [expected], rtol=1e-10)
+
+    # Small gamma with |x| == gamma must not snap to the x=0 limit
+    x_small = 1e-8
+    g_small = 1e-8
+    expected_pos = (1.0 / np.pi) * (4.0 * x_small / ((x_small - 1.0)**2 + 1.0) / ((x_small + 1.0)**2 + 1.0)) / (1.0 - np.exp(-1.0))
+    expected_neg = (1.0 / np.pi) * (-4.0 * x_small / ((-x_small - 1.0)**2 + 1.0) / ((-x_small + 1.0)**2 + 1.0)) / (1.0 - np.exp(1.0))
+    assert lmfit.lineshapes.dho(x_small, gamma=g_small) == pytest.approx(expected_pos, rel=1e-12)
+    assert lmfit.lineshapes.dho(-x_small, gamma=g_small) == pytest.approx(expected_neg, rel=1e-12)
+
+    # Large |x| tail must not cancel lm - lp to zero
+    x_large = 1e9
+    expected_tail = (1.0 / np.pi) * 4.0 / (x_large**3)
+    assert lmfit.lineshapes.dho(x_large, amplitude=1.0, center=1.0, sigma=1.0, gamma=1.0) == pytest.approx(expected_tail, rel=1e-12)
+
+    # Large negative x must stay finite (0.0) without overflow warnings
+    x_neg = np.array([-1000.0, -5000.0])
+    x_neg.setflags(write=False)
+    res_neg = lmfit.lineshapes.dho(x_neg, amplitude=1.0, center=1.0, sigma=1.0, gamma=1.0)
+    assert_array_equal(res_neg, np.zeros_like(x_neg))

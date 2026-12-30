@@ -1,8 +1,8 @@
 """Basic model lineshapes and distribution functions."""
 
-from numpy import (arctan, copysign, cos, exp, expm1, isclose, isnan, log,
-                   log1p, maximum, minimum, ones, pi, polyval, real, shape,
-                   sign, sin, sqrt, where)
+from numpy import (arctan, copysign, cos, exp, expm1, inf, log, log1p, maximum,
+                   minimum, ones, pi, polyval, real, shape, sign, sin, sqrt,
+                   where)
 from scipy.special import beta as betafcn
 from scipy.special import betaln as betalnfcn
 from scipy.special import erf, erfc, erfcx
@@ -225,18 +225,23 @@ def dho(x, amplitude=1., center=1., sigma=1., gamma=1.0):
 
     """
     factor = amplitude * sigma / pi
-    bose = (1.0 - exp(-x/max(tiny, gamma)))
-    if isinstance(bose, (int, float)):
-        bose = not_zero(bose)
-    else:
-        bose[where(isnan(bose))] = tiny
-        bose[where(abs(bose) <= tiny)] = tiny
+    g = max(tiny, gamma)
+    u = x / g
+    overflow = u < -709.0
+    bose = where(overflow, -inf, -expm1(-where(overflow, 0.0, u)))
+    zero_mask = (x == 0) | (abs(bose) < tiny*tiny)
+    safe_bose = where(zero_mask, 1.0, bose)
 
     lm = 1.0/((x-center)**2 + sigma**2)
     lp = 1.0/((x+center)**2 + sigma**2)
-    return factor * where(isclose(x, 0.0),
-                          4*gamma*center/(center**2+sigma**2)**2,
-                          (lm - lp)/bose)
+    out = factor * where(
+        zero_mask,
+        4*gamma*center/(center**2+sigma**2)**2,
+        4*center*x*lm*lp/safe_bose,
+    )
+    if isinstance(x, (int, float)):
+        return float(out)
+    return out
 
 
 def logistic(x, amplitude=1., center=0., sigma=1.):
