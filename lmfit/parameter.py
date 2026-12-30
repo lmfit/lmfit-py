@@ -2,13 +2,12 @@
 
 from copy import deepcopy
 import json
-import warnings
 
 from asteval import Interpreter, get_ast_names, valid_symbol_name
 from numpy import arcsin, array, cos, inf, isclose, sin, sqrt
 from scipy.linalg import LinAlgError
 import scipy.special
-from uncertainties import correlated_values, ufloat
+from uncertainties import Variable, correlated_values
 from uncertainties import wrap as uwrap
 
 from .jsonutils import decode4js, encode4js
@@ -573,15 +572,11 @@ class Parameters(dict):
                 vbest.append(float(par.value))
                 if getattr(par, 'stderr', None) is None and covar is not None:
                     par.stderr = sqrt(covar[vindex, vindex])
-            stderr = getattr(par, 'stderr', 0.0)
+            # ufloat() warns on zero errors, common for fixed parameters.
+            stderr = getattr(par, 'stderr', None)
             if stderr is None:
-                stderr = 0.00
-            if stderr < tiny*max(tiny, abs(par.value)):
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore")
-                    uvars[par.name] = ufloat(par.value, stderr)
-            else:
-                uvars[par.name] = ufloat(par.value, stderr)
+                stderr = 0.0
+            uvars[par.name] = Variable(par.value, stderr)
 
         corr_uvars = None
         if covar is not None:

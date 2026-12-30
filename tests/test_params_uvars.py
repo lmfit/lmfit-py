@@ -2,6 +2,8 @@
 import os
 
 import numpy as np
+import pytest
+from uncertainties import umath
 
 from lmfit import create_params, minimize
 from lmfit.models import ExponentialModel, GaussianModel
@@ -12,6 +14,22 @@ y, x = np.loadtxt(os.path.join(os.path.dirname(__file__), '..',
 nist_model = (ExponentialModel(prefix='exp_')
               + GaussianModel(prefix='g1_')
               + GaussianModel(prefix='g2_'))
+
+
+@pytest.mark.filterwarnings('error::UserWarning')
+@pytest.mark.parametrize('vary, stderr', [(False, None), (True, 0.0)])
+def test_create_uvars_zero_stderr(vary, stderr):
+    """Missing and zero errors should yield ufloats without warnings (#1087)."""
+    # A relative tolerance for detecting zero can underflow with float16.
+    pars = create_params(scale={'value': np.float16(4), 'vary': vary}, amp=3.0)
+    pars['scale'].stderr = stderr
+    pars['amp'].stderr = 0.25
+
+    uvars = pars.create_uvars()
+    scale = uvars['scale']
+    assert scale.nominal_value == 4.0
+    assert scale.std_dev == 0.0
+    assert (umath.sqrt(scale) * uvars['amp']).std_dev == 0.5
 
 
 def test_uvars_calc_afterfit():
